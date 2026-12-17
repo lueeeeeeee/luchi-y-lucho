@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Un Besito - Ilustración Vectorial 2D</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Fuente redondeada y elegante -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(155deg, #FCEAE1 0%, #F8D5D6 45%, #E7D2E6 100%);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      overflow-x: hidden;
+    }
+
+    /* Tarjeta principal de la escena con sombra cálida */
+    .scene-card {
+      background: rgba(255, 250, 247, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow:
+        0 26px 60px -18px rgba(138, 72, 92, 0.28),
+        0 0 0 1px rgba(255, 255, 255, 0.85) inset;
+    }
+
+    /* Panel de la rueda con efecto glassmorphism suave */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.55);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow:
+        0 14px 36px -12px rgba(145, 80, 100, 0.2),
+        0 0 0 1px rgba(255, 255, 255, 0.8) inset;
+    }
+
+    /* Estilo táctil de la rueda giratoria */
+    .dial-container {
+      touch-action: none;
+      cursor: grab;
+    }
+    .dial-container:active {
+      cursor: grabbing;
+    }
+
+    .dial-knob {
+      box-shadow:
+        0 4px 14px rgba(214, 93, 122, 0.5),
+        inset 0 2px 5px rgba(255, 255, 255, 0.75);
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dial-container:active .dial-knob {
+      transform: scale(1.16);
+    }
+
+    /* Animaciones suaves del fondo */
+    @keyframes floatBokeh {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(-10px) translateX(6px); }
+    }
+    @keyframes floatBokehAlt {
+      0%, 100% { transform: translateY(0px) translateX(0px); }
+      50% { transform: translateY(8px) translateX(-7px); }
+    }
+    .bokeh-1 { animation: floatBokeh 7s ease-in-out infinite; }
+    .bokeh-2 { animation: floatBokehAlt 9s ease-in-out infinite 1s; }
+    .bokeh-3 { animation: floatBokeh 11s ease-in-out infinite 2s; }
+
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.35; transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.18); }
+    }
+    .twinkle-1 { animation: twinkleStar 3.2s ease-in-out infinite; transform-origin: center; }
+    .twinkle-2 { animation: twinkleStar 4.4s ease-in-out infinite 1.1s; transform-origin: center; }
+    .twinkle-3 { animation: twinkleStar 3.8s ease-in-out infinite 2.2s; transform-origin: center; }
+    .twinkle-4 { animation: twinkleStar 5.0s ease-in-out infinite 0.5s; transform-origin: center; }
+
+    @keyframes floatCloud {
+      0%, 100% { transform: translateX(0px); }
+      50% { transform: translateX(14px); }
+    }
+    .cloud-a { animation: floatCloud 13s ease-in-out infinite; }
+    .cloud-b { animation: floatCloud 17s ease-in-out infinite reverse; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-[#5A353B]">
+
+  <main class="w-full max-w-2xl flex flex-col items-center gap-5">
+
+    <!-- Encabezado romántico -->
+    <header class="text-center space-y-1">
+      <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/60 border border-white/80 text-[11px] font-bold uppercase tracking-widest text-[#B85C72] shadow-sm mb-1">
+        <span>✨</span> Atardecer de besito <span>✨</span>
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#4D2930]">
+        Un Besito
+      </h1>
+      <p id="subtitle" class="text-sm sm:text-base font-medium text-[#8B535E] transition-all duration-300">
+        Gira la rueda para acercarlos
+      </p>
+    </header>
+
+    <!-- Escena Vectorial SVG -->
+    <div id="sceneWrapper" class="scene-card relative w-full rounded-[2rem] overflow-hidden p-2.5 sm:p-3.5">
+      <!-- Indicador de porcentaje -->
+      <div class="absolute top-4 right-4 z-10 bg-white/80 backdrop-blur-md px-3.5 py-1 rounded-full text-xs sm:text-sm font-bold text-[#C85A74] shadow-sm border border-white">
+        <span id="percentText">0%</span>
+      </div>
+
+      <!-- Ayuda sutil de scroll en escritorio -->
+      <div class="hidden sm:flex absolute top-4 left-4 z-10 items-center gap-1.5 bg-white/70 backdrop-blur-md px-3 py-1 rounded-full text-[11px] font-semibold text-[#8B535E] border border-white/90">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="7" y="3" width="10" height="18" rx="5"/>
+          <line x1="12" y1="7" x2="12" y2="11"/>
+        </svg>
+        Usa el scroll o la rueda
+      </div>
+
+      <svg id="sceneSvg" viewBox="0 0 640 400" class="w-full h-auto block rounded-[1.5rem]" aria-label="Ilustración 2D estilo chibi romántico de dos chicos acercándose para darse un besito">
+        <defs>
+          <!-- Cielo romántico al atardecer: lavanda, rosa pastel y durazno -->
+          <linearGradient id="skySunset" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#D9C5E8"/>
+            <stop offset="32%" stop-color="#F6CBD7"/>
+            <stop offset="68%" stop-color="#FDE0CE"/>
+            <stop offset="100%" stop-color="#FFF2E4"/>
+          </linearGradient>
+
+          <!-- Halo del sol cálido -->
+          <radialGradient id="sunHalo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FFFDF7" stop-opacity="0.98"/>
+            <stop offset="40%" stop-color="#FFE6C7" stop-opacity="0.7"/>
+            <stop offset="100%" stop-color="#FFC7C2" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- Aura romántica al momento del beso -->
+          <radialGradient id="kissAura" cx="50%" cy="46%" r="48%">
+            <stop offset="0%" stop-color="#FF9EB5" stop-opacity="0.65"/>
+            <stop offset="50%" stop-color="#FFC6D3" stop-opacity="0.28"/>
+            <stop offset="100%" stop-color="#FFE0CE" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- Colinas y suelo suave -->
+          <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#E8C6D6"/>
+            <stop offset="100%" stop-color="#F5D7D4"/>
+          </linearGradient>
+          <linearGradient id="groundSunset" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#F1D0CC"/>
+            <stop offset="100%" stop-color="#DFB2B4"/>
+          </linearGradient>
+
+          <!-- Piel cálida con sombreado suave -->
+          <linearGradient id="skinBoy" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#F3CEB2"/>
+            <stop offset="100%" stop-color="#E2AE8B"/>
+          </linearGradient>
+          <linearGradient id="skinGirl" x1="20%" y1="0%" x2="80%" y2="100%">
+            <stop offset="0%" stop-color="#F6D5BC"/>
+            <stop offset="100%" stop-color="#E5B698"/>
+          </linearGradient>
+
+          <!-- Rubor suave de mejillas -->
+          <radialGradient id="blushSoft" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FF6E8E" stop-opacity="0.88"/>
+            <stop offset="65%" stop-color="#FF96AE" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#FF96AE" stop-opacity="0"/>
+          </radialGradient>
+
+          <!-- Cabello negro con matices cálidos de atardecer -->
+          <linearGradient id="hairBoyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#352B36"/>
+            <stop offset="55%" stop-color="#1E1821"/>
+            <stop offset="100%" stop-color="#141016"/>
+          </linearGradient>
+          <linearGradient id="hairGirlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#3A2D39"/>
+            <stop offset="50%" stop-color="#201922"/>
+            <stop offset="100%" stop-color="#130F15"/>
+          </linearGradient>
+
+          <!-- Brillo del cabello (halo anime) -->
+          <linearGradient id="hairShine" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#E4B7C8" stop-opacity="0"/>
+            <stop offset="50%" stop-color="#FFE2EB" stop-opacity="0.42"/>
+            <stop offset="100%" stop-color="#E4B7C8" stop-opacity="0"/>
+          </linearGradient>
+
+          <!-- Hoodie marrón oscuro del chico -->
+          <linearGradient id="hoodieGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#5D4037"/>
+            <stop offset="100%" stop-color="#3B2620"/>
+          </linearGradient>
+          <linearGradient id="hoodieShade" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#3E2822"/>
+            <stop offset="100%" stop-color="#2A1A16"/>
+          </linearGradient>
+
+          <!-- Camiseta negra de la chica -->
+          <linearGradient id="shirtGirlGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38303B"/>
+            <stop offset="100%" stop-color="#1F1A22"/>
+          </linearGradient>
+
+          <!-- Ojos expresivos -->
+          <linearGradient id="irisGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#1D1318"/>
+            <stop offset="65%" stop-color="#3E2528"/>
+            <stop offset="100%" stop-color="#6B3F3B"/>
+          </linearGradient>
+
+          <!-- Reflejo de lentes dorados -->
+          <linearGradient id="lensReflect" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.58"/>
+            <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0.08"/>
+            <stop offset="70%" stop-color="#FFE7F0" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.4"/>
+          </linearGradient>
+
+          <!-- Gradiente dorado para lentes, aretes y collar -->
+          <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#FCE29C"/>
+            <stop offset="50%" stop-color="#D8A748"/>
+            <stop offset="100%" stop-color="#B07D28"/>
+          </linearGradient>
+
+          <clipPath id="sceneClip">
+            <rect x="0" y="0" width="640" height="400" rx="24"/>
+          </clipPath>
+        </defs>
+
+        <g clip-path="url(#sceneClip)">
+          <!-- Fondo de atardecer -->
+          <rect width="640" height="400" fill="url(#skySunset)"/>
+
+          <!-- Sol con halo cálido -->
+          <circle cx="320" cy="145" r="115" fill="url(#sunHalo)"/>
+          <circle cx="320" cy="145" r="52" fill="#FFFDF8" opacity="0.92"/>
+
+          <!-- Aura romántica al acercarse -->
+          <circle id="kissAuraCircle" cx="320" cy="188" r="240" fill="url(#kissAura)" opacity="0"/>
+
+          <!-- Luces bokeh flotantes -->
+          <g fill="#FFFFFF">
+            <circle class="bokeh-1" cx="92" cy="86" r="18" opacity="0.26"/>
+            <circle class="bokeh-2" cx="152" cy="138" r="10" opacity="0.32"/>
+            <circle class="bokeh-3" cx="536" cy="96" r="22" opacity="0.24"/>
+            <circle class="bokeh-1" cx="478" cy="166" r="12" opacity="0.3"/>
+            <circle class="bokeh-2" cx="235" cy="72" r="8" opacity="0.35"/>
+            <circle class="bokeh-3" cx="418" cy="68" r="14" opacity="0.24"/>
+          </g>
+
+          <!-- Pequeños destellos / estrellas -->
+          <g fill="#FFF9F0">
+            <path class="twinkle-1" d="M122 68 L125 75 L132 78 L125 81 L122 88 L119 81 L112 78 L119 75 Z"/>
+            <path class="twinkle-2" d="M510 62 L512.5 68.5 L519 71 L512.5 73.5 L510 80 L507.5 73.5 L501 71 L507.5 68.5 Z"/>
+            <path class="twinkle-3" d="M402 44 L404 49 L409 51 L404 53 L402 58 L400 53 L395 51 L400 49 Z"/>
+            <path class="twinkle-4" d="M210 108 L212 112.5 L216.5 114.5 L212 116.5 L210 121 L208 116.5 L203.5 114.5 L208 112.5 Z"/>
+          </g>
+
+          <!-- Nubes estilizadas -->
+          <g class="cloud-a" fill="#FFF8F5" opacity="0.62">
+            <path d="M44 156 Q44 134 68 134 Q78 116 102 122 Q122 118 130 138 Q148 140 148 156 Z"/>
+          </g>
+          <g class="cloud-b" fill="#FFF8F5" opacity="0.54">
+            <path d="M484 168 Q484 148 506 148 Q516 132 538 137 Q556 134 563 152 Q578 154 578 168 Z"/>
+          </g>
+
+          <!-- Colinas lejanas -->
+          <path d="M0 308 Q160 264 320 298 T640 286 L640 400 L0 400 Z" fill="url(#hillBack)" opacity="0.72"/>
+          <!-- Suelo -->
+          <path d="M0 326 Q320 308 640 326 L640 400 L0 400 Z" fill="url(#groundSunset)"/>
+
+          <!-- Sombras suaves bajo los personajes -->
+          <ellipse id="shadowLeft" cx="212" cy="346" rx="54" ry="12" fill="#B6838D" opacity="0.38"/>
+          <ellipse id="shadowRight" cx="428" cy="346" rx="52" ry="12" fill="#B6838D" opacity="0.38"/>
+
+          <!-- ======================================================== -->
+          <!-- PERSONAJE 1: EL CHICO (Izquierda)                        -->
+          <!-- Estilo chibi tierno: cabello negro lacio con capas,      -->
+          <!-- hoodie marrón oscuro con capucha y cordones, y brackets  -->
+          <!-- ======================================================== -->
+          <g id="charLeftRoot">
+            <!-- Piernas -->
+            <g id="leftLegs">
+              <path d="M196 306 L193 340" stroke="#362C36" stroke-width="16" stroke-linecap="round"/>
+              <path d="M226 306 L230 340" stroke="#362C36" stroke-width="16" stroke-linecap="round"/>
+              <!-- Zapatitos -->
+              <ellipse cx="194" cy="344" rx="14" ry="7" fill="#2A2029"/>
+              <ellipse cx="232" cy="344" rx="14" ry="7" fill="#2A2029"/>
+            </g>
+
+            <!-- Torso y cabeza (se inclina suavemente hacia ella) -->
+            <g id="leftBody">
+              <!-- Brazo trasero -->
+              <g id="leftArmBack">
+                <path d="M236 244 Q258 264 252 290" fill="none" stroke="url(#hoodieShade)" stroke-width="20" stroke-linecap="round"/>
+                <circle cx="252" cy="292" r="9.5" fill="url(#skinBoy)" stroke="#8D5B4E" stroke-width="1.5"/>
+              </g>
+
+              <!-- Capucha caída detrás del cuello -->
+              <path d="M174 230 C162 244, 168 264, 186 258 Z" fill="url(#hoodieShade)" stroke="#2A1A16" stroke-width="1.6"/>
+
+              <!-- Sudadera / Hoodie marrón oscuro -->
+              <path d="M176 238 C176 218, 248 218, 248 238 L254 306 C254 316, 170 316, 170 306 Z" fill="url(#hoodieGrad)" stroke="#321F1A" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- Bolsillo canguro suave -->
+              <path d="M188 286 Q212 282 236 286 L238 304 Q212 308 186 304 Z" fill="#473029" opacity="0.7"/>
+              <!-- Cuello acolchado de la capucha -->
+              <path d="M182 224 Q212 244 242 224 Q246 236 236 246 Q212 256 188 246 Q178 236 182 224 Z" fill="url(#hoodieShade)" stroke="#2A1A16" stroke-width="1.5"/>
+              <!-- Cordones del hoodie bien definidos -->
+              <path d="M202 249 Q198 266 200 278" fill="none" stroke="#DFCFC6" stroke-width="2.8" stroke-linecap="round"/>
+              <path d="M222 249 Q226 264 224 275" fill="none" stroke="#DFCFC6" stroke-width="2.8" stroke-linecap="round"/>
+              <circle cx="200" cy="279" r="2.2" fill="#C4B0A5"/>
+              <circle cx="224" cy="276" r="2.2" fill="#C4B0A5"/>
+
+              <!-- Cabeza chibi (proporción tierna) -->
+              <g id="leftHead">
+                <!-- Cuello -->
+                <rect x="200" y="206" width="24" height="28" rx="12" fill="#D9A380"/>
+
+                <!-- Oreja izquierda -->
+                <circle cx="152" cy="176" r="12" fill="url(#skinBoy)" stroke="#8D5B4E" stroke-width="1.6"/>
+                <circle cx="153" cy="176" r="6" fill="#D89F7E"/>
+
+                <!-- Cabello trasero (volumen) -->
+                <path d="M148 156 C144 106, 178 82, 222 86 C260 90, 274 118, 266 164 C242 184, 178 186, 148 156 Z" fill="url(#hairBoyGrad)"/>
+
+                <!-- Cara redondeada estilo chibi/anime -->
+                <path d="M154 156 C154 114, 184 100, 220 100 C254 100, 266 124, 266 160 C266 196, 240 218, 212 218 C180 218, 154 194, 154 156 Z" fill="url(#skinBoy)" stroke="#8D5B4E" stroke-width="1.8"/>
+
+                <!-- Cabello frontal lacio con flequillo en capas suaves -->
+                <path d="M146 168 C144 112, 174 84, 218 85 C256 86, 276 112, 272 146 C264 134, 256 128, 246 134 C248 122, 242 118, 232 132 C230 120, 220 118, 210 134 C202 122, 192 124, 184 138 C172 140, 162 156, 158 182 Z" fill="url(#hairBoyGrad)" stroke="#18121A" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Halo / Brillo sedoso en el cabello -->
+                <path d="M174 112 Q216 98 250 114" fill="none" stroke="url(#hairShine)" stroke-width="7" stroke-linecap="round"/>
+                <!-- Líneas sutiles de mechones -->
+                <path d="M198 94 L194 128 M218 92 L214 126 M240 96 L238 126" stroke="#3E3240" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+
+                <!-- Sutil lunar característico -->
+                <circle cx="251" cy="182" r="1.4" fill="#9A6252" opacity="0.6"/>
+
+                <!-- Mejillas sonrojadas con brillos lindos -->
+                <g id="leftBlushGroup" opacity="0.35">
+                  <ellipse cx="236" cy="184" rx="18" ry="10.5" fill="url(#blushSoft)"/>
+                  <ellipse cx="231" cy="182" rx="3.2" ry="1.8" fill="#FFFFFF" opacity="0.65"/>
+                  <ellipse cx="240" cy="186" rx="2" ry="1.2" fill="#FFFFFF" opacity="0.5"/>
+                </g>
+
+                <!-- Ceja suave -->
+                <path d="M222 148 Q236 142 248 147" fill="none" stroke="#231B24" stroke-width="3" stroke-linecap="round"/>
+
+                <!-- Ojo grande y expresivo (abierto) -->
+                <g id="leftEyeOpen">
+                  <!-- Párpado superior grueso -->
+                  <path d="M220 162 Q235 150 250 162" fill="none" stroke="#1E151B" stroke-width="3.6" stroke-linecap="round"/>
+                  <!-- Iris cálido -->
+                  <ellipse cx="236" cy="166" rx="8.5" ry="10" fill="url(#irisGrad)"/>
+                  <!-- Brillos anime en el ojo -->
+                  <circle cx="239" cy="161" r="3.2" fill="#FFFFFF"/>
+                  <circle cx="232" cy="170" r="1.8" fill="#FFE6EE" opacity="0.9"/>
+                </g>
+
+                <!-- Ojo cerrado en sonrisa dulce (besito) -->
+                <path id="leftEyeClosed" d="M222 167 Q235 154 249 167" fill="none" stroke="#231B24" stroke-width="3.4" stroke-linecap="round" opacity="0"/>
+
+                <!-- Sonrisa tierna con BRACKETS METÁLICOS (visible al inicio) -->
+                <g id="leftMouthSmile">
+                  <path d="M223 190 Q242 190 255 188 Q253 206 238 206 Q225 205 223 190 Z" fill="#FFFFFF" stroke="#B66064" stroke-width="2.2" stroke-linejoin="round"/>
+                  <!-- División sutil de dientes -->
+                  <path d="M225 198 Q240 200 253 197" fill="none" stroke="#E8DCE0" stroke-width="1"/>
+                  <!-- Alambre de los brackets -->
+                  <path d="M225 195 Q240 196.5 253 193.5" fill="none" stroke="#8E9AA6" stroke-width="1.4"/>
+                  <!-- Cuadritos metálicos plateados (tiernos) -->
+                  <rect x="227" y="193.3" width="3.8" height="3.4" rx="0.8" fill="#E2E8F0" stroke="#64748B" stroke-width="0.7"/>
+                  <rect x="233" y="193.8" width="3.8" height="3.4" rx="0.8" fill="#E2E8F0" stroke="#64748B" stroke-width="0.7"/>
+                  <rect x="239" y="193.7" width="3.8" height="3.4" rx="0.8" fill="#E2E8F0" stroke="#64748B" stroke-width="0.7"/>
+                  <rect x="245" y="192.9" width="3.8" height="3.4" rx="0.8" fill="#E2E8F0" stroke="#64748B" stroke-width="0.7"/>
+                </g>
+
+                <!-- Pucherito / boquita de besito (aparece al acercarse) -->
+                <path id="leftMouthKiss" d="M254 186 C261 183, 262 189, 257 192 C262 195, 261 200, 253 196" fill="none" stroke="#B66064" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+              </g>
+
+              <!-- Brazo delantero -->
+              <g id="leftArmFront">
+                <path d="M188 242 Q170 272 186 296" fill="none" stroke="url(#hoodieGrad)" stroke-width="21" stroke-linecap="round"/>
+                <circle cx="187" cy="298" r="10" fill="url(#skinBoy)" stroke="#8D5B4E" stroke-width="1.5"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- PERSONAJE 2: LA CHICA (Derecha)                          -->
+          <!-- Estilo chibi tierno: cabello largo ondulado TODO atrás   -->
+          <!-- y hacia el costado (rostro, cuello y camiseta despejados)-->
+          <!-- ======================================================== -->
+          <g id="charRightRoot">
+            <!-- Piernas -->
+            <g id="rightLegs">
+              <path d="M412 306 L408 340" stroke="#E4B597" stroke-width="14" stroke-linecap="round"/>
+              <path d="M440 306 L444 340" stroke="#E4B597" stroke-width="14" stroke-linecap="round"/>
+              <!-- Zapatitos -->
+              <ellipse cx="406" cy="344" rx="13" ry="6.5" fill="#2A2029"/>
+              <ellipse cx="445" cy="344" rx="13" ry="6.5" fill="#2A2029"/>
+            </g>
+
+            <!-- Torso y cabeza -->
+            <g id="rightBody">
+              <!-- Cabello negro largo y ligeramente ondulado (TODO detrás de la espalda y fluyendo hacia el costado derecho) -->
+              <path d="M398 112 C416 84, 460 80, 488 102 C514 122, 520 156, 514 186 C524 206, 522 232, 512 252 C518 272, 506 292, 488 298 C472 302, 456 292, 446 276 L432 232 L412 162 Z" fill="url(#hairGirlGrad)" stroke="#18121A" stroke-width="1.5" stroke-linejoin="round"/>
+              <!-- Ondas largas y suaves cayendo por detrás del hombro hacia el costado -->
+              <path d="M484 122 Q504 148 498 178 Q492 206 504 236 Q510 258 494 282" fill="none" stroke="#3E3240" stroke-width="2.2" stroke-linecap="round" opacity="0.6"/>
+              <path d="M468 158 Q484 184 476 212 Q470 236 482 264" fill="none" stroke="#3E3240" stroke-width="1.8" stroke-linecap="round" opacity="0.5"/>
+              <path d="M498 156 Q514 182 508 212" fill="none" stroke="#4B3B4D" stroke-width="1.5" stroke-linecap="round" opacity="0.45"/>
+
+              <!-- Brazo trasero -->
+              <g id="rightArmBack">
+                <path d="M402 242 Q382 264 388 288" fill="none" stroke="#241D26" stroke-width="17" stroke-linecap="round"/>
+                <circle cx="388" cy="290" r="9" fill="url(#skinGirl)" stroke="#8D5B4E" stroke-width="1.4"/>
+              </g>
+
+              <!-- Camiseta negra completamente despejada -->
+              <path d="M390 236 C390 218, 462 218, 462 236 L466 306 C466 316, 386 316, 386 306 Z" fill="url(#shirtGirlGrad)" stroke="#1C161E" stroke-width="1.8" stroke-linejoin="round"/>
+              <!-- Escote suave mostrando piel -->
+              <path d="M404 226 Q426 248 448 226 L448 218 L404 218 Z" fill="url(#skinGirl)"/>
+              <!-- Collar dorado fino con dije pequeño (totalmente visible) -->
+              <path d="M407 229 Q426 246 445 229" fill="none" stroke="url(#goldMetal)" stroke-width="2.1" stroke-linecap="round"/>
+              <circle cx="426" cy="239" r="3" fill="#FCE29C" stroke="#B07D28" stroke-width="0.8"/>
+
+              <!-- Cabeza chibi -->
+              <g id="rightHead">
+                <!-- Cuello -->
+                <rect x="415" y="206" width="22" height="28" rx="11" fill="#DEA98A"/>
+
+                <!-- Oreja derecha con argolla dorada -->
+                <circle cx="484" cy="176" r="11.5" fill="url(#skinGirl)" stroke="#8D5B4E" stroke-width="1.5"/>
+                <circle cx="482" cy="176" r="5.5" fill="#DAA284"/>
+                <!-- Arete de argolla dorado -->
+                <circle cx="482" cy="189" r="6.8" fill="none" stroke="url(#goldMetal)" stroke-width="2.4"/>
+
+                <!-- Cara redondeada estilo chibi/anime -->
+                <path d="M482 158 C482 116, 454 100, 418 100 C384 100, 372 124, 372 162 C372 198, 398 218, 426 218 C458 218, 482 196, 482 158 Z" fill="url(#skinGirl)" stroke="#8D5B4E" stroke-width="1.8"/>
+
+                <!-- Cabello superior con raya natural y cortina suave que cubre parte de la frente y sienes (sin tapar cejas ni lentes) -->
+                <path d="M373 146 C370 112, 388 92, 414 87 C444 82, 482 88, 495 116 C501 130, 500 148, 494 166 L482 168 C481 144, 474 128, 458 121 C442 114, 428 110, 418 106 C410 114, 396 122, 384 134 C379 139, 376 144, 373 146 Z" fill="url(#hairGirlGrad)" stroke="#18121A" stroke-width="1.5" stroke-linejoin="round"/>
+                <!-- Cortina/mechón frontal izquierdo sutil y ondulado cubriendo el borde superior de la frente -->
+                <path d="M417 104 C404 114, 392 124, 378 136 C375 139, 373 144, 372 149 C378 142, 385 135, 394 129 C404 122, 412 115, 419 108 Z" fill="url(#hairGirlGrad)" stroke="#18121A" stroke-width="1.2" stroke-linejoin="round"/>
+                <!-- Cortina/mechón derecho suave que baja por la sien hacia detrás de la oreja -->
+                <path d="M420 104 C436 111, 456 116, 472 132 C479 140, 484 152, 485 166 C480 156, 474 146, 464 138 C450 127, 434 119, 419 109 Z" fill="url(#hairGirlGrad)" stroke="#18121A" stroke-width="1.2" stroke-linejoin="round"/>
+                <!-- Línea sutil de la raya natural del cabello -->
+                <path d="M421 90 Q419 98 418 106" fill="none" stroke="#18121A" stroke-width="1.8" stroke-linecap="round"/>
+                <!-- Halo / brillo sedoso del cabello -->
+                <path d="M396 106 Q436 94 474 114" fill="none" stroke="url(#hairShine)" stroke-width="7" stroke-linecap="round"/>
+                <!-- Líneas sutiles de peinado y ondas hacia los lados -->
+                <path d="M412 96 Q396 108 384 124 M436 94 Q458 102 476 122 M456 100 Q474 112 486 134" fill="none" stroke="#423445" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+
+                <!-- Mejilla sonrojada con brillos -->
+                <g id="rightBlushGroup" opacity="0.35">
+                  <ellipse cx="402" cy="184" rx="18" ry="10.5" fill="url(#blushSoft)"/>
+                  <ellipse cx="397" cy="182" rx="3.2" ry="1.8" fill="#FFFFFF" opacity="0.65"/>
+                  <ellipse cx="406" cy="186" rx="2" ry="1.2" fill="#FFFFFF" opacity="0.5"/>
+                </g>
+
+                <!-- Ceja suave -->
+                <path d="M390 147 Q402 142 414 147" fill="none" stroke="#231B24" stroke-width="2.6" stroke-linecap="round"/>
+
+                <!-- Ojo grande y expresivo con pestañas lindas -->
+                <g id="rightEyeOpen">
+                  <!-- Párpado superior con pestañas -->
+                  <path d="M386 162 Q402 150 417 162" fill="none" stroke="#1E151B" stroke-width="3.6" stroke-linecap="round"/>
+                  <path d="M387 160 L381 155 M391 157 L387 151" stroke="#1E151B" stroke-width="2" stroke-linecap="round"/>
+                  <!-- Iris cálido -->
+                  <ellipse cx="401" cy="166" rx="8.5" ry="10" fill="url(#irisGrad)"/>
+                  <!-- Brillos anime en el ojo -->
+                  <circle cx="398" cy="161" r="3.2" fill="#FFFFFF"/>
+                  <circle cx="405" cy="170" r="1.8" fill="#FFE6EE" opacity="0.9"/>
+                </g>
+
+                <!-- Ojo cerrado en sonrisa feliz (besito) -->
+                <path id="rightEyeClosed" d="M388 167 Q401 154 415 167" fill="none" stroke="#231B24" stroke-width="3.4" stroke-linecap="round" opacity="0"/>
+
+                <!-- Lentes metálicos dorados finos con leve reflejo -->
+                <g id="girlGlasses">
+                  <rect x="379" y="150" width="44" height="33" rx="10" fill="url(#lensReflect)" stroke="url(#goldMetal)" stroke-width="2.4"/>
+                  <!-- Puente y patilla -->
+                  <path d="M379 163 L370 161" stroke="url(#goldMetal)" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M423 163 L482 169" stroke="url(#goldMetal)" stroke-width="2.2" stroke-linecap="round"/>
+                  <!-- Destellito en la esquina del cristal -->
+                  <line x1="386" y1="156" x2="394" y2="156" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.7"/>
+                </g>
+
+                <!-- Sonrisa dulce (visible al inicio) -->
+                <path id="rightMouthSmile" d="M388 193 Q400 202 412 194" fill="none" stroke="#B66064" stroke-width="2.8" stroke-linecap="round"/>
+
+                <!-- Boquita de besito (aparece al acercarse) -->
+                <path id="rightMouthKiss" d="M384 186 C377 183, 376 189, 381 192 C376 195, 377 200, 385 196" fill="none" stroke="#B66064" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+              </g>
+
+              <!-- Brazo delantero -->
+              <g id="rightArmFront">
+                <path d="M448 242 Q464 270 450 294" fill="none" stroke="url(#shirtGirlGrad)" stroke-width="18" stroke-linecap="round"/>
+                <circle cx="449" cy="296" r="9.5" fill="url(#skinGirl)" stroke="#8D5B4E" stroke-width="1.4"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- DESTELLO Y CORAZONES DELICADOS DEL BESITO                -->
+          <!-- ======================================================== -->
+          <g id="kissSparkle" transform="translate(320, 188) scale(0)" opacity="0" fill="#FFF2B2">
+            <path d="M0 -18 L4 -4 L18 0 L4 4 L0 18 L-4 4 L-18 0 L-4 -4 Z"/>
+          </g>
+
+          <g id="heartsLayer">
+            <path id="heartMain" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FF6B8B" transform="translate(320, 150) scale(0)" opacity="0"/>
+            <path id="heartLeft" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FF92AA" transform="translate(274, 130) scale(0)" opacity="0"/>
+            <path id="heartRight" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FFA9BC" transform="translate(366, 126) scale(0)" opacity="0"/>
+            <path id="heartMini1" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FF7B98" transform="translate(302, 104) scale(0)" opacity="0"/>
+            <path id="heartMini2" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FFC0CE" transform="translate(342, 98) scale(0)" opacity="0"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- Panel Glassmorphism con la Rueda Giratoria -->
+    <section class="glass-panel rounded-[2rem] px-6 py-4 flex flex-col sm:flex-row items-center justify-center gap-6 w-full max-w-md sm:max-w-lg">
+      <!-- Rueda táctil circular -->
+      <div id="dial" class="dial-container relative w-36 h-36 sm:w-40 sm:h-40 flex items-center justify-center rounded-full shrink-0" role="slider" aria-label="Rueda para controlar el besito" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+        <svg viewBox="0 0 160 160" class="w-full h-full drop-shadow-sm">
+          <!-- Marcas sutiles -->
+          <g stroke="#DFBFC9" stroke-width="2" stroke-linecap="round">
+            <line x1="80" y1="6" x2="80" y2="12"/>
+            <line x1="80" y1="148" x2="80" y2="154"/>
+            <line x1="6" y1="80" x2="12" y2="80"/>
+            <line x1="148" y1="80" x2="154" y2="80"/>
+            <line x1="27" y1="27" x2="31" y2="31"/>
+            <line x1="133" y1="27" x2="129" y2="31"/>
+            <line x1="27" y1="133" x2="31" y2="129"/>
+            <line x1="133" y1="133" x2="129" y2="129"/>
+          </g>
+          <!-- Base interior suave -->
+          <circle cx="80" cy="80" r="60" fill="rgba(255,252,250,0.88)" stroke="rgba(255,255,255,0.95)" stroke-width="2"/>
+          <!-- Pista del anillo -->
+          <circle cx="80" cy="80" r="54" fill="none" stroke="#F1DDE2" stroke-width="10" stroke-linecap="round"/>
+          <!-- Arco de progreso -->
+          <circle id="dialProgress" cx="80" cy="80" r="54" fill="none" stroke="#E06480" stroke-width="10" stroke-linecap="round"
+            stroke-dasharray="339.29" stroke-dashoffset="339.29" transform="rotate(135 80 80)"/>
+        </svg>
+
+        <!-- Perilla giratoria -->
+        <div id="dialHandleWrapper" class="absolute inset-0 pointer-events-none" style="transform: rotate(225deg);">
+          <div class="dial-knob absolute top-[14px] left-1/2 -translate-x-1/2 w-7 h-7 rounded-full bg-[#E06480] border-[3px] border-white flex items-center justify-center">
+            <div class="w-2 h-2 rounded-full bg-white/95"></div>
+          </div>
+        </div>
+
+        <!-- Centro de la rueda -->
+        <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none text-center px-4">
+          <span id="dialEmoji" class="text-xl mb-0.5 transition-transform duration-200">😊</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-[#8C5663] leading-tight">
+            Gira la<br>rueda
+          </span>
+        </div>
+      </div>
+
+      <!-- Botones de control -->
+      <div class="flex flex-col items-center sm:items-start gap-2.5">
+        <button id="autoPlayBtn" type="button" class="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#DF617E] hover:bg-[#CF506D] active:scale-95 text-white font-bold text-sm shadow-lg shadow-[#DF617E]/30 transition-all cursor-pointer">
+          <svg id="playIcon" class="w-4 h-4 fill-current" viewBox="0 0 24 24">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <svg id="pauseIcon" class="w-4 h-4 fill-current hidden" viewBox="0 0 24 24">
+            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+          </svg>
+          <span id="autoPlayLabel">Auto-reproducir</span>
+        </button>
+
+        <button id="resetBtn" type="button" class="flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-white/80 hover:bg-white text-[#7C4B57] font-semibold text-xs border border-white active:scale-95 transition-all cursor-pointer">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          Reiniciar
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const dial = document.getElementById('dial');
+      const dialProgress = document.getElementById('dialProgress');
+      const dialHandleWrapper = document.getElementById('dialHandleWrapper');
+      const dialEmoji = document.getElementById('dialEmoji');
+      const percentText = document.getElementById('percentText');
+      const subtitle = document.getElementById('subtitle');
+      const sceneWrapper = document.getElementById('sceneWrapper');
+
+      const autoPlayBtn = document.getElementById('autoPlayBtn');
+      const autoPlayLabel = document.getElementById('autoPlayLabel');
+      const playIcon = document.getElementById('playIcon');
+      const pauseIcon = document.getElementById('pauseIcon');
+      const resetBtn = document.getElementById('resetBtn');
+
+      const charLeftRoot = document.getElementById('charLeftRoot');
+      const charRightRoot = document.getElementById('charRightRoot');
+      const leftBody = document.getElementById('leftBody');
+      const rightBody = document.getElementById('rightBody');
+      const leftHead = document.getElementById('leftHead');
+      const rightHead = document.getElementById('rightHead');
+      const leftArmFront = document.getElementById('leftArmFront');
+      const rightArmFront = document.getElementById('rightArmFront');
+      const leftArmBack = document.getElementById('leftArmBack');
+      const rightArmBack = document.getElementById('rightArmBack');
+
+      const leftEyeOpen = document.getElementById('leftEyeOpen');
+      const rightEyeOpen = document.getElementById('rightEyeOpen');
+      const leftEyeClosed = document.getElementById('leftEyeClosed');
+      const rightEyeClosed = document.getElementById('rightEyeClosed');
+      const leftBlushGroup = document.getElementById('leftBlushGroup');
+      const rightBlushGroup = document.getElementById('rightBlushGroup');
+      const leftMouthSmile = document.getElementById('leftMouthSmile');
+      const rightMouthSmile = document.getElementById('rightMouthSmile');
+      const leftMouthKiss = document.getElementById('leftMouthKiss');
+      const rightMouthKiss = document.getElementById('rightMouthKiss');
+
+      const shadowLeft = document.getElementById('shadowLeft');
+      const shadowRight = document.getElementById('shadowRight');
+      const kissAuraCircle = document.getElementById('kissAuraCircle');
+      const kissSparkle = document.getElementById('kissSparkle');
+
+      const heartMain = document.getElementById('heartMain');
+      const heartLeft = document.getElementById('heartLeft');
+      const heartRight = document.getElementById('heartRight');
+      const heartMini1 = document.getElementById('heartMini1');
+      const heartMini2 = document.getElementById('heartMini2');
+
+      let targetProgress = 0;
+      let currentProgress = 0;
+      let isDragging = false;
+      let isAutoPlaying = false;
+      let autoDirection = 1;
+      let autoPauseTimer = 0;
+      let time = 0;
+
+      const RING_RADIUS = 54;
+      const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
+      const MAX_ARC_LENGTH = RING_CIRCUMFERENCE * 0.75;
+      const START_ANGLE_DEG = 225;
+      const SWEEP_ANGLE_DEG = 270;
+
+      const clamp = (val, min, max) => Math.min(Math.max(val, min), max);
+      const lerp = (a, b, t) => a + (b - a) * t;
+      const easeInOut = (t) => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const mapRange = (val, inMin, inMax) => clamp((val - inMin) / (inMax - inMin), 0, 1);
+
+      function updateFromPointer(clientX, clientY) {
+        const rect = dial.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = clientX - cx;
+        const dy = clientY - cy;
+
+        let angle = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+        if (angle < 0) angle += 360;
+
+        let relativeAngle = angle - START_ANGLE_DEG;
+        if (relativeAngle < 0) relativeAngle += 360;
+
+        if (relativeAngle > SWEEP_ANGLE_DEG) {
+          const midDeadZone = SWEEP_ANGLE_DEG + (360 - SWEEP_ANGLE_DEG) / 2;
+          targetProgress = relativeAngle < midDeadZone ? 1 : 0;
+        } else {
+          targetProgress = clamp(relativeAngle / SWEEP_ANGLE_DEG, 0, 1);
+        }
+      }
+
+      dial.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        stopAutoPlay();
+        dial.setPointerCapture(e.pointerId);
+        updateFromPointer(e.clientX, e.clientY);
+      });
+
+      dial.addEventListener('pointermove', (e) => {
+        if (!isDragging) return;
+        updateFromPointer(e.clientX, e.clientY);
+      });
+
+      dial.addEventListener('pointerup', (e) => {
+        isDragging = false;
+        try { dial.releasePointerCapture(e.pointerId); } catch (_) {}
+      });
+
+      dial.addEventListener('pointercancel', () => { isDragging = false; });
+
+      dial.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+          stopAutoPlay();
+          targetProgress = clamp(targetProgress + 0.05, 0, 1);
+          e.preventDefault();
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+          stopAutoPlay();
+          targetProgress = clamp(targetProgress - 0.05, 0, 1);
+          e.preventDefault();
+        }
+      });
+
+      function handleWheel(e) {
+        e.preventDefault();
+        stopAutoPlay();
+        const delta = Math.sign(e.deltaY) * 0.045;
+        targetProgress = clamp(targetProgress + delta, 0, 1);
+      }
+      sceneWrapper.addEventListener('wheel', handleWheel, { passive: false });
+      dial.addEventListener('wheel', handleWheel, { passive: false });
+
+      function stopAutoPlay() {
+        isAutoPlaying = false;
+        playIcon.classList.remove('hidden');
+        pauseIcon.classList.add('hidden');
+        autoPlayLabel.textContent = 'Auto-reproducir';
+      }
+
+      autoPlayBtn.addEventListener('click', () => {
+        if (isAutoPlaying) {
+          stopAutoPlay();
+        } else {
+          isAutoPlaying = true;
+          autoPauseTimer = 0;
+          autoDirection = targetProgress >= 0.99 ? -1 : 1;
+          playIcon.classList.add('hidden');
+          pauseIcon.classList.remove('hidden');
+          autoPlayLabel.textContent = 'Pausar';
+        }
+      });
+
+      resetBtn.addEventListener('click', () => {
+        stopAutoPlay();
+        targetProgress = 0;
+      });
+
+      function renderScene(t, elapsed) {
+        const eased = easeInOut(t);
+
+        // Acercamiento suave hacia el centro
+        const moveX = lerp(0, 56, eased);
+        charLeftRoot.setAttribute('transform', `translate(${moveX}, 0)`);
+        charRightRoot.setAttribute('transform', `translate(${-moveX}, 0)`);
+
+        shadowLeft.setAttribute('cx', lerp(212, 268, eased));
+        shadowRight.setAttribute('cx', lerp(428, 372, eased));
+
+        // Inclinación cálida de los cuerpos
+        const bodyLean = lerp(0, 8, eased);
+        leftBody.setAttribute('transform', `rotate(${bodyLean} 212 306)`);
+        rightBody.setAttribute('transform', `rotate(${-bodyLean} 428 306)`);
+
+        // Inclinación de las cabezas para el besito
+        const headTilt = lerp(0, 9.5, mapRange(t, 0.28, 1));
+        leftHead.setAttribute('transform', `rotate(${headTilt} 212 214)`);
+        rightHead.setAttribute('transform', `rotate(${-headTilt} 428 214)`);
+
+        // Movimiento suave de brazos
+        const armSwing = lerp(0, -14, mapRange(t, 0.25, 0.95));
+        leftArmFront.setAttribute('transform', `rotate(${armSwing} 188 242)`);
+        rightArmFront.setAttribute('transform', `rotate(${-armSwing} 448 242)`);
+
+        const backArmSwing = lerp(0, -15, mapRange(t, 0.35, 1));
+        leftArmBack.setAttribute('transform', `rotate(${backArmSwing} 236 244)`);
+        rightArmBack.setAttribute('transform', `rotate(${-backArmSwing} 402 242)`);
+
+        // Cierre dulce de ojitos
+        const closeFactor = mapRange(t, 0.56, 0.85);
+        leftEyeOpen.setAttribute('opacity', 1 - closeFactor);
+        rightEyeOpen.setAttribute('opacity', 1 - closeFactor);
+        leftEyeClosed.setAttribute('opacity', closeFactor);
+        rightEyeClosed.setAttribute('opacity', closeFactor);
+
+        // Rubor creciente con brillos
+        const blushOpacity = lerp(0.35, 1, mapRange(t, 0.2, 0.95));
+        leftBlushGroup.setAttribute('opacity', blushOpacity);
+        rightBlushGroup.setAttribute('opacity', blushOpacity);
+
+        // Sonrisa con brackets -> pucherito de besito
+        const kissMouthFactor = mapRange(t, 0.62, 0.88);
+        leftMouthSmile.setAttribute('opacity', 1 - kissMouthFactor);
+        rightMouthSmile.setAttribute('opacity', 1 - kissMouthFactor);
+        leftMouthKiss.setAttribute('opacity', kissMouthFactor);
+        rightMouthKiss.setAttribute('opacity', kissMouthFactor);
+
+        // Aura cálida romántica
+        kissAuraCircle.setAttribute('opacity', lerp(0, 0.95, mapRange(t, 0.38, 1)));
+
+        // Destello y corazones delicados flotando
+        const heartT = mapRange(t, 0.82, 1);
+        const bob1 = Math.sin(elapsed * 3.4) * 4.5 * heartT;
+        const bob2 = Math.cos(elapsed * 2.9) * 5.2 * heartT;
+
+        if (heartT > 0) {
+          kissSparkle.setAttribute('opacity', heartT * 0.95);
+          kissSparkle.setAttribute('transform', `translate(320, 184) rotate(${elapsed * 28}) scale(${lerp(0.2, 1.08, heartT)})`);
+
+          heartMain.setAttribute('opacity', heartT);
+          heartMain.setAttribute('transform', `translate(320, ${lerp(168, 128, heartT) + bob1}) scale(${lerp(0.2, 1.45, heartT)})`);
+
+          const hSide = mapRange(t, 0.86, 1);
+          heartLeft.setAttribute('opacity', hSide * 0.92);
+          heartLeft.setAttribute('transform', `translate(${lerp(304, 264, hSide)}, ${lerp(158, 118, hSide) + bob2}) rotate(${-14 * hSide}) scale(${lerp(0.1, 1.0, hSide)})`);
+
+          heartRight.setAttribute('opacity', hSide * 0.92);
+          heartRight.setAttribute('transform', `translate(${lerp(336, 376, hSide)}, ${lerp(158, 114, hSide) - bob2}) rotate(${14 * hSide}) scale(${lerp(0.1, 1.05, hSide)})`);
+
+          const hMini = mapRange(t, 0.9, 1);
+          heartMini1.setAttribute('opacity', hMini * 0.86);
+          heartMini1.setAttribute('transform', `translate(${lerp(312, 294, hMini)}, ${lerp(132, 86, hMini) + bob1 * 0.8}) rotate(-10) scale(${lerp(0.1, 0.68, hMini)})`);
+
+          heartMini2.setAttribute('opacity', hMini * 0.86);
+          heartMini2.setAttribute('transform', `translate(${lerp(328, 348, hMini)}, ${lerp(130, 80, hMini) - bob1 * 0.8}) rotate(10) scale(${lerp(0.1, 0.6, hMini)})`);
+        } else {
+          kissSparkle.setAttribute('opacity', 0);
+          heartMain.setAttribute('opacity', 0);
+          heartLeft.setAttribute('opacity', 0);
+          heartRight.setAttribute('opacity', 0);
+          heartMini1.setAttribute('opacity', 0);
+          heartMini2.setAttribute('opacity', 0);
+        }
+
+        // Actualizar rueda
+        const angleDeg = START_ANGLE_DEG + t * SWEEP_ANGLE_DEG;
+        dialHandleWrapper.style.transform = `rotate(${angleDeg}deg)`;
+        const dashOffset = RING_CIRCUMFERENCE - (t * MAX_ARC_LENGTH);
+        dialProgress.setAttribute('stroke-dashoffset', dashOffset.toFixed(2));
+
+        const pct = Math.round(t * 100);
+        percentText.textContent = `${pct}%`;
+        dial.setAttribute('aria-valuenow', pct);
+
+        if (pct < 25) {
+          subtitle.textContent = 'Gira la rueda para acercarlos';
+          dialEmoji.textContent = '😊';
+        } else if (pct < 60) {
+          subtitle.textContent = 'Se están acercando...';
+          dialEmoji.textContent = '☺️';
+        } else if (pct < 90) {
+          subtitle.textContent = '¡Ya casi!';
+          dialEmoji.textContent = '🥰';
+        } else {
+          subtitle.textContent = '¡Un besito!';
+          dialEmoji.textContent = '😘';
+        }
+      }
+
+      let lastTime = performance.now();
+      function animate(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+        time += dt;
+
+        if (isAutoPlaying) {
+          if (autoPauseTimer > 0) {
+            autoPauseTimer -= dt;
+          } else {
+            targetProgress += autoDirection * dt * 0.4;
+            if (targetProgress >= 1) {
+              targetProgress = 1;
+              autoDirection = -1;
+              autoPauseTimer = 1.6;
+            } else if (targetProgress <= 0) {
+              targetProgress = 0;
+              autoDirection = 1;
+              autoPauseTimer = 0.6;
+            }
+          }
+        }
+
+        const smoothing = 1 - Math.exp(-12 * dt);
+        currentProgress += (targetProgress - currentProgress) * smoothing;
+        if (Math.abs(targetProgress - currentProgress) < 0.0005) {
+          currentProgress = targetProgress;
+        }
+
+        renderScene(currentProgress, time);
+        requestAnimationFrame(animate);
+      }
+
+      window.addEventListener('load', () => {
+        renderScene(0, 0);
+        requestAnimationFrame(animate);
+      });
+    })();
+  </script>
+</body>
+</html>
