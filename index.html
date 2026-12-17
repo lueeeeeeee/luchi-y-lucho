@@ -87,24 +87,59 @@
     }
     .cloud-a { animation: floatCloud 13s ease-in-out infinite; }
     .cloud-b { animation: floatCloud 17s ease-in-out infinite reverse; }
+
+    /* Botones de cambio de interacción */
+    .mode-pill {
+      transition: all 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .mode-pill.active {
+      background: linear-gradient(135deg, #E86B87 0%, #D95573 100%);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px -4px rgba(217, 85, 115, 0.55);
+      transform: translateY(-1px);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col items-center justify-center p-4 sm:p-6 text-[#5A353B]">
 
-  <main class="w-full max-w-2xl flex flex-col items-center gap-5">
+  <main class="w-full max-w-2xl flex flex-col items-center gap-4 sm:gap-5">
 
     <!-- Encabezado romántico -->
     <header class="text-center space-y-1">
-      <div class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/60 border border-white/80 text-[11px] font-bold uppercase tracking-widest text-[#B85C72] shadow-sm mb-1">
+      <div id="modeBadge" class="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-white/60 border border-white/80 text-[11px] font-bold uppercase tracking-widest text-[#B85C72] shadow-sm mb-1">
         <span>✨</span> Atardecer de besito <span>✨</span>
       </div>
-      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-[#4D2930]">
+      <h1 id="mainTitle" class="text-2xl sm:text-3xl font-bold tracking-tight text-[#4D2930]">
         Un Besito
       </h1>
       <p id="subtitle" class="text-sm sm:text-base font-medium text-[#8B535E] transition-all duration-300">
         Gira la rueda para acercarlos
       </p>
     </header>
+
+    <!-- Selector de interacciones (Beso, Abrazo, Sonrojar, Felices) -->
+    <nav class="glass-panel rounded-full p-1.5 flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 max-w-full" aria-label="Tipo de interacción">
+      <button type="button" data-mode="beso" class="mode-pill active flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#6E3E49] hover:bg-white/70 cursor-pointer">
+        <span>💋</span><span>Beso</span>
+      </button>
+      <button type="button" data-mode="abrazo" class="mode-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#6E3E49] hover:bg-white/70 cursor-pointer">
+        <span>🤗</span><span>Abrazo</span>
+      </button>
+      <button type="button" data-mode="sonrojar" class="mode-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#6E3E49] hover:bg-white/70 cursor-pointer">
+        <span>😳</span><span>Sonrojar</span>
+      </button>
+      <button type="button" data-mode="felices" class="mode-pill flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold text-[#6E3E49] hover:bg-white/70 cursor-pointer">
+        <span>🥰</span><span>Felices</span>
+      </button>
+      <button id="cycleModeBtn" type="button" title="Cambiar interacción" class="flex items-center justify-center w-8 h-8 rounded-full bg-white/80 hover:bg-white text-[#C85A74] shadow-sm border border-white active:scale-90 transition-all cursor-pointer ml-0.5">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
+    </nav>
 
     <!-- Escena Vectorial SVG -->
     <div id="sceneWrapper" class="scene-card relative w-full rounded-[2rem] overflow-hidden p-2.5 sm:p-3.5">
@@ -350,6 +385,14 @@
                   <ellipse cx="231" cy="182" rx="3.2" ry="1.8" fill="#FFFFFF" opacity="0.65"/>
                   <ellipse cx="240" cy="186" rx="2" ry="1.2" fill="#FFFFFF" opacity="0.5"/>
                 </g>
+                <!-- Rayitas de sonrojo estilo anime (modo Sonrojar) -->
+                <g id="leftBlushLines" stroke="#FF5A7E" stroke-width="2" stroke-linecap="round" opacity="0">
+                  <line x1="226" y1="181" x2="223" y2="188"/>
+                  <line x1="232" y1="181" x2="229" y2="188"/>
+                  <line x1="238" y1="181" x2="235" y2="188"/>
+                </g>
+                <!-- Gotita tímida (modo Sonrojar) -->
+                <path id="leftShySweat" d="M174 148 C174 148, 168 156, 168 160 C168 163.5, 170.7 166, 174 166 C177.3 166, 180 163.5, 180 160 C180 156, 174 148, 174 148 Z" fill="#9EDBFF" stroke="#5EA9D6" stroke-width="1.2" opacity="0"/>
 
                 <!-- Ceja suave -->
                 <path d="M222 148 Q236 142 248 147" fill="none" stroke="#231B24" stroke-width="3" stroke-linecap="round"/>
@@ -359,13 +402,13 @@
                   <!-- Párpado superior grueso -->
                   <path d="M220 162 Q235 150 250 162" fill="none" stroke="#1E151B" stroke-width="3.6" stroke-linecap="round"/>
                   <!-- Iris cálido -->
-                  <ellipse cx="236" cy="166" rx="8.5" ry="10" fill="url(#irisGrad)"/>
+                  <ellipse id="leftPupil" cx="236" cy="166" rx="8.5" ry="10" fill="url(#irisGrad)"/>
                   <!-- Brillos anime en el ojo -->
-                  <circle cx="239" cy="161" r="3.2" fill="#FFFFFF"/>
-                  <circle cx="232" cy="170" r="1.8" fill="#FFE6EE" opacity="0.9"/>
+                  <circle id="leftGlint1" cx="239" cy="161" r="3.2" fill="#FFFFFF"/>
+                  <circle id="leftGlint2" cx="232" cy="170" r="1.8" fill="#FFE6EE" opacity="0.9"/>
                 </g>
 
-                <!-- Ojo cerrado en sonrisa dulce (besito) -->
+                <!-- Ojo cerrado en sonrisa dulce (besito / abrazo / felices) -->
                 <path id="leftEyeClosed" d="M222 167 Q235 154 249 167" fill="none" stroke="#231B24" stroke-width="3.4" stroke-linecap="round" opacity="0"/>
 
                 <!-- Sonrisa tierna con BRACKETS METÁLICOS (visible al inicio) -->
@@ -465,6 +508,14 @@
                   <ellipse cx="397" cy="182" rx="3.2" ry="1.8" fill="#FFFFFF" opacity="0.65"/>
                   <ellipse cx="406" cy="186" rx="2" ry="1.2" fill="#FFFFFF" opacity="0.5"/>
                 </g>
+                <!-- Rayitas de sonrojo estilo anime (modo Sonrojar) -->
+                <g id="rightBlushLines" stroke="#FF5A7E" stroke-width="2" stroke-linecap="round" opacity="0">
+                  <line x1="396" y1="181" x2="399" y2="188"/>
+                  <line x1="402" y1="181" x2="405" y2="188"/>
+                  <line x1="408" y1="181" x2="411" y2="188"/>
+                </g>
+                <!-- Gotita tímida (modo Sonrojar) -->
+                <path id="rightShySweat" d="M466 146 C466 146, 460 154, 460 158 C460 161.5, 462.7 164, 466 164 C469.3 164, 472 161.5, 472 158 C472 154, 466 146, 466 146 Z" fill="#9EDBFF" stroke="#5EA9D6" stroke-width="1.2" opacity="0"/>
 
                 <!-- Ceja suave -->
                 <path d="M390 147 Q402 142 414 147" fill="none" stroke="#231B24" stroke-width="2.6" stroke-linecap="round"/>
@@ -475,13 +526,13 @@
                   <path d="M386 162 Q402 150 417 162" fill="none" stroke="#1E151B" stroke-width="3.6" stroke-linecap="round"/>
                   <path d="M387 160 L381 155 M391 157 L387 151" stroke="#1E151B" stroke-width="2" stroke-linecap="round"/>
                   <!-- Iris cálido -->
-                  <ellipse cx="401" cy="166" rx="8.5" ry="10" fill="url(#irisGrad)"/>
+                  <ellipse id="rightPupil" cx="401" cy="166" rx="8.5" ry="10" fill="url(#irisGrad)"/>
                   <!-- Brillos anime en el ojo -->
-                  <circle cx="398" cy="161" r="3.2" fill="#FFFFFF"/>
-                  <circle cx="405" cy="170" r="1.8" fill="#FFE6EE" opacity="0.9"/>
+                  <circle id="rightGlint1" cx="398" cy="161" r="3.2" fill="#FFFFFF"/>
+                  <circle id="rightGlint2" cx="405" cy="170" r="1.8" fill="#FFE6EE" opacity="0.9"/>
                 </g>
 
-                <!-- Ojo cerrado en sonrisa feliz (besito) -->
+                <!-- Ojo cerrado en sonrisa feliz (besito / abrazo / felices) -->
                 <path id="rightEyeClosed" d="M388 167 Q401 154 415 167" fill="none" stroke="#231B24" stroke-width="3.4" stroke-linecap="round" opacity="0"/>
 
                 <!-- Lentes metálicos dorados finos con leve reflejo -->
@@ -497,6 +548,9 @@
                 <!-- Sonrisa dulce (visible al inicio) -->
                 <path id="rightMouthSmile" d="M388 193 Q400 202 412 194" fill="none" stroke="#B66064" stroke-width="2.8" stroke-linecap="round"/>
 
+                <!-- Sonrisa amplia alegre (modo Felices) -->
+                <path id="rightMouthHappy" d="M386 190 Q401 208 416 190 Z" fill="#FFFFFF" stroke="#B66064" stroke-width="2.2" stroke-linejoin="round" opacity="0"/>
+
                 <!-- Boquita de besito (aparece al acercarse) -->
                 <path id="rightMouthKiss" d="M384 186 C377 183, 376 189, 381 192 C376 195, 377 200, 385 196" fill="none" stroke="#B66064" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
               </g>
@@ -510,7 +564,19 @@
           </g>
 
           <!-- ======================================================== -->
-          <!-- DESTELLO Y CORAZONES DELICADOS DEL BESITO                -->
+          <!-- BRAZOS DE ABRAZO (se muestran solo en modo Abrazo)       -->
+          <!-- ======================================================== -->
+          <g id="hugArmsOverlay" opacity="0">
+            <!-- Brazo del chico envolviendo la espalda de la chica -->
+            <path d="M276 244 C308 232, 344 238, 360 256" fill="none" stroke="url(#hoodieGrad)" stroke-width="20" stroke-linecap="round"/>
+            <circle cx="362" cy="256" r="9.5" fill="url(#skinBoy)" stroke="#8D5B4E" stroke-width="1.5"/>
+            <!-- Brazo de la chica envolviendo al chico -->
+            <path d="M364 258 C332 272, 298 270, 282 256" fill="none" stroke="url(#shirtGirlGrad)" stroke-width="17" stroke-linecap="round"/>
+            <circle cx="280" cy="255" r="9" fill="url(#skinGirl)" stroke="#8D5B4E" stroke-width="1.4"/>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- DESTELLO Y CORAZONES DELICADOS DEL BESITO / ABRAZO       -->
           <!-- ======================================================== -->
           <g id="kissSparkle" transform="translate(320, 188) scale(0)" opacity="0" fill="#FFF2B2">
             <path d="M0 -18 L4 -4 L18 0 L4 4 L0 18 L-4 4 L-18 0 L-4 -4 Z"/>
@@ -522,6 +588,28 @@
             <path id="heartRight" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FFA9BC" transform="translate(366, 126) scale(0)" opacity="0"/>
             <path id="heartMini1" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FF7B98" transform="translate(302, 104) scale(0)" opacity="0"/>
             <path id="heartMini2" d="M0 -8 C0 -14, -10 -14, -10 -6 C-10 2, 0 8, 0 12 C0 8, 10 2, 10 -6 C10 -14, 0 -14, 0 -8 Z" fill="#FFC0CE" transform="translate(342, 98) scale(0)" opacity="0"/>
+          </g>
+
+          <!-- ======================================================== -->
+          <!-- NOTAS MUSICALES, ESTRELLAS Y CONFETI (modo Felices)      -->
+          <!-- ======================================================== -->
+          <g id="joyLayer" opacity="0">
+            <!-- Notas musicales -->
+            <g id="joyNote1" transform="translate(150, 120)" fill="#E06480">
+              <path d="M8 2 L20 0 L20 14 A4 4 0 1 1 17 10.5 L17 4 L11 5 L11 16 A4 4 0 1 1 8 12.5 Z"/>
+            </g>
+            <g id="joyNote2" transform="translate(476, 114)" fill="#F59E0B">
+              <path d="M6 16 A4 4 0 1 1 9 12.5 L9 2 L16 5 L16 8 L11 6 L11 14 A4 4 0 1 1 6 16 Z"/>
+            </g>
+            <!-- Estrellitas alegres -->
+            <path id="joyStar1" d="M0 -10 L2.5 -2.5 L10 0 L2.5 2.5 L0 10 L-2.5 2.5 L-10 0 L-2.5 -2.5 Z" fill="#FFD166" transform="translate(320, 92)"/>
+            <path id="joyStar2" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z" fill="#FF8FA3" transform="translate(260, 74)"/>
+            <path id="joyStar3" d="M0 -8 L2 -2 L8 0 L2 2 L0 8 L-2 2 L-8 0 L-2 -2 Z" fill="#A0E7E5" transform="translate(382, 76)"/>
+            <!-- Confeti suave -->
+            <rect id="joyConf1" x="196" y="76" width="10" height="5" rx="2.5" fill="#FF7B98"/>
+            <rect id="joyConf2" x="436" y="84" width="10" height="5" rx="2.5" fill="#FFD166"/>
+            <circle id="joyConf3" cx="298" cy="64" r="4" fill="#B5E48C"/>
+            <circle id="joyConf4" cx="348" cy="58" r="4" fill="#90DBF4"/>
           </g>
         </g>
       </svg>
@@ -599,7 +687,11 @@
       const dialEmoji = document.getElementById('dialEmoji');
       const percentText = document.getElementById('percentText');
       const subtitle = document.getElementById('subtitle');
+      const mainTitle = document.getElementById('mainTitle');
+      const modeBadge = document.getElementById('modeBadge');
       const sceneWrapper = document.getElementById('sceneWrapper');
+      const modeButtons = document.querySelectorAll('[data-mode]');
+      const cycleModeBtn = document.getElementById('cycleModeBtn');
 
       const autoPlayBtn = document.getElementById('autoPlayBtn');
       const autoPlayLabel = document.getElementById('autoPlayLabel');
@@ -622,12 +714,33 @@
       const rightEyeOpen = document.getElementById('rightEyeOpen');
       const leftEyeClosed = document.getElementById('leftEyeClosed');
       const rightEyeClosed = document.getElementById('rightEyeClosed');
+      const leftPupil = document.getElementById('leftPupil');
+      const rightPupil = document.getElementById('rightPupil');
+      const leftGlint1 = document.getElementById('leftGlint1');
+      const leftGlint2 = document.getElementById('leftGlint2');
+      const rightGlint1 = document.getElementById('rightGlint1');
+      const rightGlint2 = document.getElementById('rightGlint2');
+
       const leftBlushGroup = document.getElementById('leftBlushGroup');
       const rightBlushGroup = document.getElementById('rightBlushGroup');
+      const leftBlushLines = document.getElementById('leftBlushLines');
+      const rightBlushLines = document.getElementById('rightBlushLines');
+      const leftShySweat = document.getElementById('leftShySweat');
+      const rightShySweat = document.getElementById('rightShySweat');
+
       const leftMouthSmile = document.getElementById('leftMouthSmile');
       const rightMouthSmile = document.getElementById('rightMouthSmile');
+      const rightMouthHappy = document.getElementById('rightMouthHappy');
       const leftMouthKiss = document.getElementById('leftMouthKiss');
       const rightMouthKiss = document.getElementById('rightMouthKiss');
+
+      const hugArmsOverlay = document.getElementById('hugArmsOverlay');
+      const joyLayer = document.getElementById('joyLayer');
+      const joyNote1 = document.getElementById('joyNote1');
+      const joyNote2 = document.getElementById('joyNote2');
+      const joyStar1 = document.getElementById('joyStar1');
+      const joyStar2 = document.getElementById('joyStar2');
+      const joyStar3 = document.getElementById('joyStar3');
 
       const shadowLeft = document.getElementById('shadowLeft');
       const shadowRight = document.getElementById('shadowRight');
@@ -647,6 +760,72 @@
       let autoDirection = 1;
       let autoPauseTimer = 0;
       let time = 0;
+
+      const MODES = ['beso', 'abrazo', 'sonrojar', 'felices'];
+      let currentMode = 'beso';
+
+      const MODE_META = {
+        beso: {
+          title: 'Un Besito',
+          badge: '✨ Atardecer de besito ✨',
+          steps: [
+            { max: 25, text: 'Gira la rueda para acercarlos', emoji: '😊' },
+            { max: 60, text: 'Se están acercando...', emoji: '☺️' },
+            { max: 90, text: '¡Ya casi!', emoji: '🥰' },
+            { max: 101, text: '¡Un besito!', emoji: '😘' }
+          ]
+        },
+        abrazo: {
+          title: 'Un Abrazo',
+          badge: '🤗 Abrazo calientito 🤗',
+          steps: [
+            { max: 25, text: 'Gira la rueda para abrazarlos', emoji: '😊' },
+            { max: 60, text: 'Abriendo los bracitos...', emoji: '🥰' },
+            { max: 90, text: '¡Cada vez más cerca!', emoji: '💞' },
+            { max: 101, text: '¡Abrazo apretadito!', emoji: '🤗' }
+          ]
+        },
+        sonrojar: {
+          title: 'Sonrojar',
+          badge: '😳 Qué penita tan linda 😳',
+          steps: [
+            { max: 25, text: 'Gira la rueda para sonrojarlos', emoji: '😊' },
+            { max: 60, text: 'Se miran de reojo...', emoji: '🤭' },
+            { max: 90, text: '¡Están muy nerviosos!', emoji: '😳' },
+            { max: 101, text: '¡Rojitos como tomates!', emoji: '🥰' }
+          ]
+        },
+        felices: {
+          title: 'Muy Felices',
+          badge: '🎉 Momento de alegría 🎉',
+          steps: [
+            { max: 25, text: 'Gira la rueda para animarlos', emoji: '🙂' },
+            { max: 60, text: '¡Sonriendo mucho!', emoji: '😄' },
+            { max: 90, text: '¡Saltando de emoción!', emoji: '😆' },
+            { max: 101, text: '¡Pura felicidad juntos!', emoji: '🥰' }
+          ]
+        }
+      };
+
+      function setMode(newMode) {
+        if (!MODE_META[newMode]) return;
+        currentMode = newMode;
+        modeButtons.forEach((btn) => {
+          btn.classList.toggle('active', btn.dataset.mode === newMode);
+        });
+        mainTitle.textContent = MODE_META[newMode].title;
+        modeBadge.textContent = MODE_META[newMode].badge;
+        renderScene(currentProgress, time);
+      }
+
+      modeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      cycleModeBtn.addEventListener('click', () => {
+        const nextIdx = (MODES.indexOf(currentMode) + 1) % MODES.length;
+        setMode(MODES[nextIdx]);
+      });
 
       const RING_RADIUS = 54;
       const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
@@ -748,87 +927,248 @@
       function renderScene(t, elapsed) {
         const eased = easeInOut(t);
 
-        // Acercamiento suave hacia el centro
-        const moveX = lerp(0, 56, eased);
-        charLeftRoot.setAttribute('transform', `translate(${moveX}, 0)`);
-        charRightRoot.setAttribute('transform', `translate(${-moveX}, 0)`);
+        // Resetear transformaciones opcionales entre modos
+        leftBlushLines.setAttribute('opacity', 0);
+        rightBlushLines.setAttribute('opacity', 0);
+        leftShySweat.setAttribute('opacity', 0);
+        rightShySweat.setAttribute('opacity', 0);
+        hugArmsOverlay.setAttribute('opacity', 0);
+        joyLayer.setAttribute('opacity', 0);
+        rightMouthHappy.setAttribute('opacity', 0);
+        leftMouthKiss.setAttribute('opacity', 0);
+        rightMouthKiss.setAttribute('opacity', 0);
+        leftPupil.setAttribute('cx', 236);
+        leftPupil.setAttribute('cy', 166);
+        leftGlint1.setAttribute('cx', 239);
+        leftGlint1.setAttribute('cy', 161);
+        leftGlint2.setAttribute('cx', 232);
+        leftGlint2.setAttribute('cy', 170);
+        rightPupil.setAttribute('cx', 401);
+        rightPupil.setAttribute('cy', 166);
+        rightGlint1.setAttribute('cx', 398);
+        rightGlint1.setAttribute('cy', 161);
+        rightGlint2.setAttribute('cx', 405);
+        rightGlint2.setAttribute('cy', 170);
+        kissSparkle.setAttribute('opacity', 0);
+        heartMain.setAttribute('opacity', 0);
+        heartLeft.setAttribute('opacity', 0);
+        heartRight.setAttribute('opacity', 0);
+        heartMini1.setAttribute('opacity', 0);
+        heartMini2.setAttribute('opacity', 0);
+        leftArmFront.setAttribute('opacity', 1);
+        rightArmFront.setAttribute('opacity', 1);
 
-        shadowLeft.setAttribute('cx', lerp(212, 268, eased));
-        shadowRight.setAttribute('cx', lerp(428, 372, eased));
+        if (currentMode === 'beso') {
+          const moveX = lerp(0, 56, eased);
+          charLeftRoot.setAttribute('transform', `translate(${moveX}, 0)`);
+          charRightRoot.setAttribute('transform', `translate(${-moveX}, 0)`);
+          shadowLeft.setAttribute('cx', lerp(212, 268, eased));
+          shadowRight.setAttribute('cx', lerp(428, 372, eased));
 
-        // Inclinación cálida de los cuerpos
-        const bodyLean = lerp(0, 8, eased);
-        leftBody.setAttribute('transform', `rotate(${bodyLean} 212 306)`);
-        rightBody.setAttribute('transform', `rotate(${-bodyLean} 428 306)`);
+          const bodyLean = lerp(0, 8, eased);
+          leftBody.setAttribute('transform', `rotate(${bodyLean} 212 306)`);
+          rightBody.setAttribute('transform', `rotate(${-bodyLean} 428 306)`);
 
-        // Inclinación de las cabezas para el besito
-        const headTilt = lerp(0, 9.5, mapRange(t, 0.28, 1));
-        leftHead.setAttribute('transform', `rotate(${headTilt} 212 214)`);
-        rightHead.setAttribute('transform', `rotate(${-headTilt} 428 214)`);
+          const headTilt = lerp(0, 9.5, mapRange(t, 0.28, 1));
+          leftHead.setAttribute('transform', `rotate(${headTilt} 212 214)`);
+          rightHead.setAttribute('transform', `rotate(${-headTilt} 428 214)`);
 
-        // Movimiento suave de brazos
-        const armSwing = lerp(0, -14, mapRange(t, 0.25, 0.95));
-        leftArmFront.setAttribute('transform', `rotate(${armSwing} 188 242)`);
-        rightArmFront.setAttribute('transform', `rotate(${-armSwing} 448 242)`);
+          const armSwing = lerp(0, -14, mapRange(t, 0.25, 0.95));
+          leftArmFront.setAttribute('transform', `rotate(${armSwing} 188 242)`);
+          rightArmFront.setAttribute('transform', `rotate(${-armSwing} 448 242)`);
+          const backArmSwing = lerp(0, -15, mapRange(t, 0.35, 1));
+          leftArmBack.setAttribute('transform', `rotate(${backArmSwing} 236 244)`);
+          rightArmBack.setAttribute('transform', `rotate(${-backArmSwing} 402 242)`);
 
-        const backArmSwing = lerp(0, -15, mapRange(t, 0.35, 1));
-        leftArmBack.setAttribute('transform', `rotate(${backArmSwing} 236 244)`);
-        rightArmBack.setAttribute('transform', `rotate(${-backArmSwing} 402 242)`);
+          const closeFactor = mapRange(t, 0.56, 0.85);
+          leftEyeOpen.setAttribute('opacity', 1 - closeFactor);
+          rightEyeOpen.setAttribute('opacity', 1 - closeFactor);
+          leftEyeClosed.setAttribute('opacity', closeFactor);
+          rightEyeClosed.setAttribute('opacity', closeFactor);
 
-        // Cierre dulce de ojitos
-        const closeFactor = mapRange(t, 0.56, 0.85);
-        leftEyeOpen.setAttribute('opacity', 1 - closeFactor);
-        rightEyeOpen.setAttribute('opacity', 1 - closeFactor);
-        leftEyeClosed.setAttribute('opacity', closeFactor);
-        rightEyeClosed.setAttribute('opacity', closeFactor);
+          const blushOpacity = lerp(0.35, 1, mapRange(t, 0.2, 0.95));
+          leftBlushGroup.setAttribute('opacity', blushOpacity);
+          rightBlushGroup.setAttribute('opacity', blushOpacity);
 
-        // Rubor creciente con brillos
-        const blushOpacity = lerp(0.35, 1, mapRange(t, 0.2, 0.95));
-        leftBlushGroup.setAttribute('opacity', blushOpacity);
-        rightBlushGroup.setAttribute('opacity', blushOpacity);
+          const kissMouthFactor = mapRange(t, 0.62, 0.88);
+          leftMouthSmile.setAttribute('opacity', 1 - kissMouthFactor);
+          rightMouthSmile.setAttribute('opacity', 1 - kissMouthFactor);
+          leftMouthKiss.setAttribute('opacity', kissMouthFactor);
+          rightMouthKiss.setAttribute('opacity', kissMouthFactor);
 
-        // Sonrisa con brackets -> pucherito de besito
-        const kissMouthFactor = mapRange(t, 0.62, 0.88);
-        leftMouthSmile.setAttribute('opacity', 1 - kissMouthFactor);
-        rightMouthSmile.setAttribute('opacity', 1 - kissMouthFactor);
-        leftMouthKiss.setAttribute('opacity', kissMouthFactor);
-        rightMouthKiss.setAttribute('opacity', kissMouthFactor);
+          kissAuraCircle.setAttribute('opacity', lerp(0, 0.95, mapRange(t, 0.38, 1)));
 
-        // Aura cálida romántica
-        kissAuraCircle.setAttribute('opacity', lerp(0, 0.95, mapRange(t, 0.38, 1)));
+          const heartT = mapRange(t, 0.82, 1);
+          const bob1 = Math.sin(elapsed * 3.4) * 4.5 * heartT;
+          const bob2 = Math.cos(elapsed * 2.9) * 5.2 * heartT;
+          if (heartT > 0) {
+            kissSparkle.setAttribute('opacity', heartT * 0.95);
+            kissSparkle.setAttribute('transform', `translate(320, 184) rotate(${elapsed * 28}) scale(${lerp(0.2, 1.08, heartT)})`);
+            heartMain.setAttribute('opacity', heartT);
+            heartMain.setAttribute('transform', `translate(320, ${lerp(168, 128, heartT) + bob1}) scale(${lerp(0.2, 1.45, heartT)})`);
+            const hSide = mapRange(t, 0.86, 1);
+            heartLeft.setAttribute('opacity', hSide * 0.92);
+            heartLeft.setAttribute('transform', `translate(${lerp(304, 264, hSide)}, ${lerp(158, 118, hSide) + bob2}) rotate(${-14 * hSide}) scale(${lerp(0.1, 1.0, hSide)})`);
+            heartRight.setAttribute('opacity', hSide * 0.92);
+            heartRight.setAttribute('transform', `translate(${lerp(336, 376, hSide)}, ${lerp(158, 114, hSide) - bob2}) rotate(${14 * hSide}) scale(${lerp(0.1, 1.05, hSide)})`);
+            const hMini = mapRange(t, 0.9, 1);
+            heartMini1.setAttribute('opacity', hMini * 0.86);
+            heartMini1.setAttribute('transform', `translate(${lerp(312, 294, hMini)}, ${lerp(132, 86, hMini) + bob1 * 0.8}) rotate(-10) scale(${lerp(0.1, 0.68, hMini)})`);
+            heartMini2.setAttribute('opacity', hMini * 0.86);
+            heartMini2.setAttribute('transform', `translate(${lerp(328, 348, hMini)}, ${lerp(130, 80, hMini) - bob1 * 0.8}) rotate(10) scale(${lerp(0.1, 0.6, hMini)})`);
+          }
+        } else if (currentMode === 'abrazo') {
+          const moveX = lerp(0, 74, eased);
+          charLeftRoot.setAttribute('transform', `translate(${moveX}, 0)`);
+          charRightRoot.setAttribute('transform', `translate(${-moveX}, 0)`);
+          shadowLeft.setAttribute('cx', lerp(212, 286, eased));
+          shadowRight.setAttribute('cx', lerp(428, 354, eased));
 
-        // Destello y corazones delicados flotando
-        const heartT = mapRange(t, 0.82, 1);
-        const bob1 = Math.sin(elapsed * 3.4) * 4.5 * heartT;
-        const bob2 = Math.cos(elapsed * 2.9) * 5.2 * heartT;
+          const sway = Math.sin(elapsed * 2.2) * 2.2 * mapRange(t, 0.6, 1);
+          const bodyLean = lerp(0, 4, eased);
+          leftBody.setAttribute('transform', `rotate(${bodyLean + sway} 212 306)`);
+          rightBody.setAttribute('transform', `rotate(${-bodyLean + sway} 428 306)`);
 
-        if (heartT > 0) {
-          kissSparkle.setAttribute('opacity', heartT * 0.95);
-          kissSparkle.setAttribute('transform', `translate(320, 184) rotate(${elapsed * 28}) scale(${lerp(0.2, 1.08, heartT)})`);
+          const headTilt = lerp(0, 7, mapRange(t, 0.35, 1));
+          leftHead.setAttribute('transform', `rotate(${headTilt} 212 214)`);
+          rightHead.setAttribute('transform', `rotate(${-headTilt} 428 214)`);
 
-          heartMain.setAttribute('opacity', heartT);
-          heartMain.setAttribute('transform', `translate(320, ${lerp(168, 128, heartT) + bob1}) scale(${lerp(0.2, 1.45, heartT)})`);
+          const hugPhase = mapRange(t, 0.55, 0.9);
+          hugArmsOverlay.setAttribute('opacity', hugPhase);
+          leftArmFront.setAttribute('opacity', 1 - hugPhase);
+          rightArmFront.setAttribute('opacity', 1 - hugPhase);
+          leftArmBack.setAttribute('transform', `rotate(${lerp(0, -18, eased)} 236 244)`);
+          rightArmBack.setAttribute('transform', `rotate(${lerp(0, 18, eased)} 402 242)`);
 
-          const hSide = mapRange(t, 0.86, 1);
-          heartLeft.setAttribute('opacity', hSide * 0.92);
-          heartLeft.setAttribute('transform', `translate(${lerp(304, 264, hSide)}, ${lerp(158, 118, hSide) + bob2}) rotate(${-14 * hSide}) scale(${lerp(0.1, 1.0, hSide)})`);
+          const closeFactor = mapRange(t, 0.45, 0.82);
+          leftEyeOpen.setAttribute('opacity', 1 - closeFactor);
+          rightEyeOpen.setAttribute('opacity', 1 - closeFactor);
+          leftEyeClosed.setAttribute('opacity', closeFactor);
+          rightEyeClosed.setAttribute('opacity', closeFactor);
 
-          heartRight.setAttribute('opacity', hSide * 0.92);
-          heartRight.setAttribute('transform', `translate(${lerp(336, 376, hSide)}, ${lerp(158, 114, hSide) - bob2}) rotate(${14 * hSide}) scale(${lerp(0.1, 1.05, hSide)})`);
+          leftMouthSmile.setAttribute('opacity', 1);
+          rightMouthSmile.setAttribute('opacity', 1);
+          const blushOpacity = lerp(0.4, 0.92, eased);
+          leftBlushGroup.setAttribute('opacity', blushOpacity);
+          rightBlushGroup.setAttribute('opacity', blushOpacity);
+          kissAuraCircle.setAttribute('opacity', lerp(0, 1, mapRange(t, 0.25, 1)));
 
-          const hMini = mapRange(t, 0.9, 1);
-          heartMini1.setAttribute('opacity', hMini * 0.86);
-          heartMini1.setAttribute('transform', `translate(${lerp(312, 294, hMini)}, ${lerp(132, 86, hMini) + bob1 * 0.8}) rotate(-10) scale(${lerp(0.1, 0.68, hMini)})`);
+          const hT = mapRange(t, 0.68, 1);
+          const bob = Math.sin(elapsed * 2.8) * 5 * hT;
+          if (hT > 0) {
+            heartMain.setAttribute('opacity', hT);
+            heartMain.setAttribute('transform', `translate(320, ${lerp(160, 118, hT) + bob}) scale(${lerp(0.2, 1.35, hT)})`);
+            heartLeft.setAttribute('opacity', hT * 0.88);
+            heartLeft.setAttribute('transform', `translate(268, ${lerp(150, 112, hT) - bob}) rotate(-10) scale(${lerp(0.15, 0.92, hT)})`);
+            heartRight.setAttribute('opacity', hT * 0.88);
+            heartRight.setAttribute('transform', `translate(372, ${lerp(150, 110, hT) + bob * 0.8}) rotate(10) scale(${lerp(0.15, 0.95, hT)})`);
+          }
+        } else if (currentMode === 'sonrojar') {
+          const moveX = lerp(0, 22, eased);
+          charLeftRoot.setAttribute('transform', `translate(${moveX}, 0)`);
+          charRightRoot.setAttribute('transform', `translate(${-moveX}, 0)`);
+          shadowLeft.setAttribute('cx', lerp(212, 234, eased));
+          shadowRight.setAttribute('cx', lerp(428, 406, eased));
 
-          heartMini2.setAttribute('opacity', hMini * 0.86);
-          heartMini2.setAttribute('transform', `translate(${lerp(328, 348, hMini)}, ${lerp(130, 80, hMini) - bob1 * 0.8}) rotate(10) scale(${lerp(0.1, 0.6, hMini)})`);
-        } else {
-          kissSparkle.setAttribute('opacity', 0);
-          heartMain.setAttribute('opacity', 0);
-          heartLeft.setAttribute('opacity', 0);
-          heartRight.setAttribute('opacity', 0);
-          heartMini1.setAttribute('opacity', 0);
-          heartMini2.setAttribute('opacity', 0);
+          // Inclinación tímida hacia abajo
+          const shyLean = lerp(0, -3.5, eased);
+          leftBody.setAttribute('transform', `rotate(${shyLean} 212 306)`);
+          rightBody.setAttribute('transform', `rotate(${-shyLean} 428 306)`);
+          leftHead.setAttribute('transform', `rotate(${lerp(0, 6, eased)} 212 214)`);
+          rightHead.setAttribute('transform', `rotate(${lerp(0, -6, eased)} 428 214)`);
+
+          leftArmFront.setAttribute('transform', `rotate(${lerp(0, 8, eased)} 188 242)`);
+          rightArmFront.setAttribute('transform', `rotate(${lerp(0, -8, eased)} 448 242)`);
+          leftArmBack.setAttribute('transform', 'rotate(0 236 244)');
+          rightArmBack.setAttribute('transform', 'rotate(0 402 242)');
+
+          // Mirada tímida hacia el otro y luego hacia abajo
+          leftEyeOpen.setAttribute('opacity', 1);
+          rightEyeOpen.setAttribute('opacity', 1);
+          leftEyeClosed.setAttribute('opacity', 0);
+          rightEyeClosed.setAttribute('opacity', 0);
+          const glance = mapRange(t, 0.25, 0.9);
+          const gx = glance * 3.2;
+          const gy = mapRange(t, 0.6, 1) * 2.5;
+          leftPupil.setAttribute('cx', 236 + gx);
+          leftPupil.setAttribute('cy', 166 + gy);
+          leftGlint1.setAttribute('cx', 239 + gx);
+          leftGlint1.setAttribute('cy', 161 + gy);
+          leftGlint2.setAttribute('cx', 232 + gx);
+          leftGlint2.setAttribute('cy', 170 + gy);
+          rightPupil.setAttribute('cx', 401 - gx);
+          rightPupil.setAttribute('cy', 166 + gy);
+          rightGlint1.setAttribute('cx', 398 - gx);
+          rightGlint1.setAttribute('cy', 161 + gy);
+          rightGlint2.setAttribute('cx', 405 - gx);
+          rightGlint2.setAttribute('cy', 170 + gy);
+
+          leftMouthSmile.setAttribute('opacity', 1);
+          rightMouthSmile.setAttribute('opacity', 1);
+
+          // Sonrojo intenso y rayitas anime
+          const blushIntensity = lerp(0.35, 1, mapRange(t, 0.1, 0.9));
+          leftBlushGroup.setAttribute('opacity', blushIntensity);
+          rightBlushGroup.setAttribute('opacity', blushIntensity);
+          const linesOpacity = mapRange(t, 0.35, 0.85);
+          leftBlushLines.setAttribute('opacity', linesOpacity);
+          rightBlushLines.setAttribute('opacity', linesOpacity);
+
+          const sweatOpacity = mapRange(t, 0.5, 0.9);
+          const sweatBob = Math.sin(elapsed * 4) * 2 * sweatOpacity;
+          leftShySweat.setAttribute('opacity', sweatOpacity * 0.9);
+          leftShySweat.setAttribute('transform', `translate(0, ${sweatBob})`);
+          rightShySweat.setAttribute('opacity', sweatOpacity * 0.9);
+          rightShySweat.setAttribute('transform', `translate(0, ${sweatBob})`);
+          kissAuraCircle.setAttribute('opacity', lerp(0, 0.72, eased));
+        } else if (currentMode === 'felices') {
+          const bounceAmp = lerp(0, 14, eased);
+          const bounceL = Math.abs(Math.sin(elapsed * 6.2)) * bounceAmp;
+          const bounceR = Math.abs(Math.sin(elapsed * 6.2 + 0.55)) * bounceAmp;
+          const moveX = lerp(0, 18, eased);
+          charLeftRoot.setAttribute('transform', `translate(${moveX}, ${-bounceL})`);
+          charRightRoot.setAttribute('transform', `translate(${-moveX}, ${-bounceR})`);
+          shadowLeft.setAttribute('cx', lerp(212, 230, eased));
+          shadowRight.setAttribute('cx', lerp(428, 410, eased));
+
+          const wiggle = Math.sin(elapsed * 6.2) * 5 * eased;
+          leftBody.setAttribute('transform', `rotate(${wiggle} 212 306)`);
+          rightBody.setAttribute('transform', `rotate(${-wiggle} 428 306)`);
+          leftHead.setAttribute('transform', `rotate(${-wiggle * 0.8} 212 214)`);
+          rightHead.setAttribute('transform', `rotate(${wiggle * 0.8} 428 214)`);
+
+          // Brazos celebrando
+          const wave = Math.sin(elapsed * 7) * 14 * eased;
+          leftArmFront.setAttribute('transform', `rotate(${lerp(0, 26, eased) + wave} 188 242)`);
+          rightArmFront.setAttribute('transform', `rotate(${lerp(0, -26, eased) - wave} 448 242)`);
+          leftArmBack.setAttribute('transform', `rotate(${lerp(0, -24, eased)} 236 244)`);
+          rightArmBack.setAttribute('transform', `rotate(${lerp(0, 24, eased)} 402 242)`);
+
+          // Ojos felices en arcos sonrientes (^ ^)
+          const happyArc = mapRange(t, 0.35, 0.78);
+          leftEyeOpen.setAttribute('opacity', 1 - happyArc);
+          rightEyeOpen.setAttribute('opacity', 1 - happyArc);
+          leftEyeClosed.setAttribute('opacity', happyArc);
+          rightEyeClosed.setAttribute('opacity', happyArc);
+
+          // Sonrisas amplias (brackets del chico + sonrisa brillante de la chica)
+          leftMouthSmile.setAttribute('opacity', 1);
+          rightMouthSmile.setAttribute('opacity', 1 - happyArc);
+          rightMouthHappy.setAttribute('opacity', happyArc);
+
+          leftBlushGroup.setAttribute('opacity', lerp(0.35, 0.75, eased));
+          rightBlushGroup.setAttribute('opacity', lerp(0.35, 0.75, eased));
+          kissAuraCircle.setAttribute('opacity', lerp(0, 0.65, eased));
+
+          // Notas musicales, estrellitas y confeti
+          const jT = mapRange(t, 0.25, 0.9);
+          joyLayer.setAttribute('opacity', jT);
+          const nBob = Math.sin(elapsed * 4.2) * 8 * jT;
+          joyNote1.setAttribute('transform', `translate(150, ${120 - nBob}) rotate(${Math.sin(elapsed * 3) * 10})`);
+          joyNote2.setAttribute('transform', `translate(476, ${114 + nBob}) rotate(${Math.cos(elapsed * 3) * 10})`);
+          joyStar1.setAttribute('transform', `translate(320, ${92 + nBob * 0.5}) rotate(${elapsed * 40}) scale(${lerp(0.6, 1.15, jT)})`);
+          joyStar2.setAttribute('transform', `translate(260, ${74 - nBob * 0.4}) rotate(${-elapsed * 35}) scale(${lerp(0.5, 1, jT)})`);
+          joyStar3.setAttribute('transform', `translate(382, ${76 + nBob * 0.4}) rotate(${elapsed * 35}) scale(${lerp(0.5, 1, jT)})`);
         }
 
         // Actualizar rueda
@@ -841,19 +1181,10 @@
         percentText.textContent = `${pct}%`;
         dial.setAttribute('aria-valuenow', pct);
 
-        if (pct < 25) {
-          subtitle.textContent = 'Gira la rueda para acercarlos';
-          dialEmoji.textContent = '😊';
-        } else if (pct < 60) {
-          subtitle.textContent = 'Se están acercando...';
-          dialEmoji.textContent = '☺️';
-        } else if (pct < 90) {
-          subtitle.textContent = '¡Ya casi!';
-          dialEmoji.textContent = '🥰';
-        } else {
-          subtitle.textContent = '¡Un besito!';
-          dialEmoji.textContent = '😘';
-        }
+        const steps = MODE_META[currentMode].steps;
+        const activeStep = steps.find((s) => pct < s.max) || steps[steps.length - 1];
+        subtitle.textContent = activeStep.text;
+        dialEmoji.textContent = activeStep.emoji;
       }
 
       let lastTime = performance.now();
